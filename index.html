@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة الموردين</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+
+        :root {
+            --primary: #1976D2;
+            --primary-dark: #1565C0;
+            --critical: #E53935;
+            --warning: #FFB300;
+            --success: #43A047;
+            --bg: #F5F7FA;
+            --text: #212121;
+            --text-secondary: #757575;
+            --card-bg: #FFFFFF;
+            --border: #E0E0E0;
+            --shadow: rgba(0, 0, 0, 0.08);
+            --overlay: rgba(0, 0, 0, 0.5);
+        }
+
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            background: var(--bg);
+            color: var(--text); 
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ==================== LOGIN SCREEN ==================== */
+        #loginScreen { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 20px;
+            background: linear-gradient(180deg, #1976D2 0%, #1565C0 100%);
+        }
+
+        .login-card { 
+            background: white; 
+            border-radius: 24px;
+            width: 100%; 
+            max-width: 420px; 
+            overflow: hidden; 
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp { 
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            } 
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            } 
+        }
+
+        .login-header { 
+            background: linear-gradient(180deg, #1976D2 0%, #1565C0 100%);
+            padding: 48px 32px;
+            text-align: center; 
+        }
+
+        .logo-container { 
+            width: 88px; 
+            height: 88px; 
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 22px;
+            margin: 0 auto 20px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            backdrop-filter: blur(10px);
+        }
+
+        .logo-icon { 
+            width: 48px; 
+            height: 48px; 
+            fill: white;
+        }
+
+        .login-title { 
+            font-family: 'Tajawal', sans-serif; 
+            font-size: 26px; 
+            font-weight: 800; 
+            color: white; 
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .login-body { 
+            padding: 32px;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-align: right;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .login-input { 
+            width: 100%; 
+            padding: 14px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 15px; 
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg);
+            text-align: right;
+            transition: all 0.3s ease;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .password-toggle {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 18px;
+            padding: 4px;
+        }
+
+        .login-btn { 
+            width: 100%; 
+            padding: 15px;
+            background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%);
+            border: none; 
+            border-radius: 10px;
+            color: white; 
+            font-weight: 700; 
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+        }
+
+        .login-btn:active {
+            transform: scale(0.98);
+        }
+
+        .forgot-password {
+            text-align: center;
+            margin-top: 16px;
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .login-footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--bg);
+        }
+
+        /* ==================== MAIN CONTAINER ==================== */
+        .container { 
+            display: none; 
+            max-width: 600px; 
+            margin: 0 auto; 
+            padding: 0;
+            padding-bottom: 80px;
+            min-height: 100vh;
+        }
+
+        /* ==================== HEADER ==================== */
+        .top-header {
+            background: linear-gradient(180deg, #1976D2 0%, #1565C0 100%);
+            padding: 16px 20px 24px;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .greeting {
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0.95;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .company-info h1 {
+            font-family: 'Tajawal', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .company-info p {
+            font-size: 13px;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        /* ==================== ALERT BANNER ==================== */
+        .alert-banner {
+            background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%);
+            margin: 16px 20px;
+            padding: 14px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-right: 4px solid var(--critical);
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .alert-icon {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--critical);
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-weight: 700;
+            font-size: 13px;
+            color: #C62828;
+            margin-bottom: 2px;
+        }
+
+        .alert-text {
+            font-size: 12px;
+            color: #D32F2F;
+            line-height: 1.4;
+        }
+
+        /* ==================== STATS GRID ==================== */
+        .stats-container {
+            padding: 0 20px 20px;
+        }
+
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 12px;
+        }
+
+        .stat-card { 
+            background: white;
+            padding: 18px 16px;
+            border-radius: 16px;
+            text-align: center;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .stat-card:active { 
+            transform: scale(0.97);
+        }
+
+        .stat-card.total { 
+            border-color: var(--primary);
+        }
+
+        .stat-card.red { 
+            border-color: var(--critical);
+        }
+
+        .stat-card.yellow { 
+            border-color: var(--warning);
+        }
+
+        .stat-card.green { 
+            border-color: var(--success);
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 20px;
+        }
+
+        .stat-card.total .stat-icon {
+            background: #E3F2FD;
+            color: var(--primary);
+        }
+
+        .stat-card.red .stat-icon {
+            background: #FFEBEE;
+            color: var(--critical);
+        }
+
+        .stat-card.yellow .stat-icon {
+            background: #FFF8E1;
+            color: var(--warning);
+        }
+
+        .stat-card.green .stat-icon {
+            background: #E8F5E9;
+            color: var(--success);
+        }
+
+        .stat-num { 
+            font-size: 26px; 
+            font-weight: 800;
+            display: block;
+            font-family: 'Tajawal', sans-serif;
+            margin-bottom: 4px;
+        }
+
+        .stat-card.red .stat-num {
+            color: var(--critical);
+        }
+
+        .stat-card.yellow .stat-num {
+            color: var(--warning);
+        }
+
+        .stat-card.green .stat-num {
+            color: var(--success);
+        }
+
+        .stat-label { 
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* ==================== EXPORT BUTTON ==================== */
+        .export-section {
+            padding: 0 20px 20px;
+        }
+
+        .export-btn { 
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            color: white; 
+            border: none; 
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            width: 100%; 
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ==================== ITEMS PAGE ==================== */
+        .items-header {
+            background: white;
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .items-header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .page-title {
+            font-family: 'Tajawal', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .items-count {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            background: var(--bg);
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        /* ==================== SEARCH BAR ==================== */
+        .search-container {
+            padding: 16px 20px;
+            background: white;
+        }
+
+        .search-wrapper {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 40px 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg);
+            text-align: right;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 18px;
+            pointer-events: none;
+        }
+
+        /* ==================== FILTER TABS ==================== */
+        .filter-section {
+            padding: 12px 20px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .filter-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .filter-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .filter-tabs { 
+            display: flex; 
+            gap: 8px;
+            overflow-x: auto;
+            padding: 2px 0;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .filter-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab { 
+            padding: 8px 16px;
+            background: var(--bg);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            border: 1.5px solid transparent;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab:active {
+            transform: scale(0.95);
+        }
+
+        .tab.active { 
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .tab-badge {
+            background: rgba(0, 0, 0, 0.15);
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .tab.active .tab-badge {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* ==================== ITEMS LIST ==================== */
+        .items-list-container {
+            padding: 16px 20px;
+        }
+
+        .item-card { 
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-right: 4px solid var(--border);
+            position: relative;
+            box-shadow: 0 2px 6px var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .item-card:active {
+            transform: scale(0.99);
+        }
+
+        .item-card.critical { 
+            border-right-color: var(--critical);
+            background: linear-gradient(to left, #FFEBEE 0%, white 20%);
+        }
+
+        .item-card.warning { 
+            border-right-color: var(--warning);
+            background: linear-gradient(to left, #FFF8E1 0%, white 20%);
+        }
+
+        .item-card.success { 
+            border-right-color: var(--success);
+            background: linear-gradient(to left, #E8F5E9 0%, white 20%);
+        }
+
+        .item-header {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .item-image-wrapper { 
+            width: 80px; 
+            height: 80px; 
+            flex-shrink: 0; 
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .item-image { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: contain;
+            padding: 6px;
+        }
+
+        .item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-code {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary);
+            background: #E3F2FD;
+            padding: 3px 8px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+
+        .item-name {
+            font-weight: 700;
+            font-size: 14px;
+            line-height: 1.4;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        .item-brand {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--bg);
+            padding: 3px 8px;
+            border-radius: 6px;
+            margin-bottom: 4px;
+        }
+
+        .item-ref { 
+            font-size: 11px;
+            color: var(--text-secondary);
+            background: var(--bg);
+            padding: 3px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .status-badge { 
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            z-index: 2;
+        }
+
+        .status-badge.critical { 
+            background: var(--critical);
+            color: white;
+        }
+
+        .status-badge.warning { 
+            background: var(--warning);
+            color: white;
+        }
+
+        .status-badge.success { 
+            background: var(--success);
+            color: white;
+        }
+
+        .item-stats {
+            display: flex;
+            gap: 8px;
+            background: var(--bg);
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .item-stat {
+            flex: 1;
+            text-align: center;
+        }
+
+        .item-stat-label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .item-stat-value {
+            display: block;
+            font-size: 18px;
+            font-weight: 800;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        .item-stat.current .item-stat-value {
+            color: var(--text);
+        }
+
+        .item-stat.min .item-stat-value {
+            color: var(--critical);
+        }
+
+        .item-stat.requested .item-stat-value {
+            color: var(--primary);
+        }
+
+        /* ==================== SETTINGS PAGE ==================== */
+        .settings-header {
+            background: linear-gradient(180deg, #1976D2 0%, #1565C0 100%);
+            padding: 20px;
+            color: white;
+        }
+
+        .settings-title {
+            font-family: 'Tajawal', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .settings-subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        .settings-content {
+            padding: 20px;
+        }
+
+        .settings-section {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .settings-section-header {
+            padding: 16px;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .settings-item {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-item:active {
+            background: var(--bg);
+        }
+
+        .settings-item-content {
+            flex: 1;
+        }
+
+        .settings-item-title {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .settings-item-desc {
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .settings-item-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--bg);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .settings-item-arrow {
+            color: var(--text-secondary);
+            font-size: 18px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #E53935 0%, #D32F2F 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(229, 57, 53, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ==================== BOTTOM NAVIGATION ==================== */
+        .bottom-nav { 
+            position: fixed; 
+            bottom: 0; 
+            left: 0; 
+            right: 0; 
+            background: white;
+            display: none;
+            padding: 8px 0 12px;
+            border-top: 1px solid var(--border);
+            box-shadow: 0 -2px 12px var(--shadow);
+            z-index: 100;
+            justify-content: space-around;
+        }
+
+        .nav-item { 
+            flex: 1;
+            text-align: center;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 8px 4px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-item.active { 
+            color: var(--primary);
+        }
+
+        .nav-icon { 
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 28px;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 400px) {
+            .stats-grid {
+                gap: 10px;
+            }
+            
+            .stat-card {
+                padding: 14px 12px;
+            }
+
+            .stat-num {
+                font-size: 22px;
+            }
+
+            .item-image-wrapper {
+                width: 70px;
+                height: 70px;
+            }
+        }
+
+        /* ==================== LOADING ANIMATION ==================== */
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .loading {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== LOGIN SCREEN ==================== -->
+    <div id="loginScreen">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo-container">
+                    <svg class="logo-icon" viewBox="0 0 24 24">
+                        <path d="M17 5H3C1.9 5 1 5.9 1 7V17C1 18.1 1.9 19 3 19H17C18.1 19 19 18.1 19 17V7C19 5.9 18.1 5 17 5ZM17 17H3V7H17V17ZM20 9H23V15H20V9Z"/>
+                    </svg>
+                </div>
+                <h1 class="login-title">بوابة الموردين</h1>
+                <p class="login-subtitle">نظام إدارة مخزون قطع الغيار</p>
+            </div>
+            <div class="login-body">
+                <form onsubmit="doLogin(event)">
+                    <div class="input-group">
+                        <label class="input-label">البريد الإلكتروني</label>
+                        <div class="input-wrapper">
+                            <input type="email" class="login-input" placeholder="supplier@example.com" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">كلمة المرور</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="loginPassword" class="login-input" placeholder="••••••••" required>
+                            <button type="button" class="password-toggle" onclick="togglePassword()">👁</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="login-btn">تسجيل الدخول</button>
+                </form>
+                <div class="forgot-password">هل نسيت كلمة المرور؟</div>
+            </div>
+            <div class="login-footer">
+                © 2024 نظام إدارة قطع الغيار 
+              <br>
+                متكامل مع ERPNext
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HOME PAGE ==================== -->
+    <div id="homePage" class="container">
+        <div class="top-header">
+            <div class="header-top">
+                <div class="greeting">مرحباً بك</div>
+                <div class="header-actions">
+                    <button class="icon-btn" onclick="refreshData()">🔄</button>
+                    <button class="icon-btn" onclick="showNotifications()">🔔</button>
+                </div>
+            </div>
+            <div class="company-info">
+                <h1>شركة TRUCKTEC  </h1>
+                <p>TRUCKTEC - قطع الغيار</p>
+            </div>
+        </div>
+
+        <div class="alert-banner">
+            <div class="alert-icon">⚠️</div>
+            <div class="alert-content">
+                <div class="alert-title">تنبيه عاجل</div>
+                <div class="alert-text">يوجد <strong id="criticalCount">0</strong> أصناف وصلت للحد الأدنى ويحتاج الطلب فوراً</div>
+            </div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stats-grid">
+                <div class="stat-card total" onclick="navToItems('all')">
+                    <div class="stat-icon">📦</div>
+                    <span class="stat-num" id="stat-all">0</span>
+                    <span class="stat-label">إجمالي الأصناف</span>
+                </div>
+                <div class="stat-card red" onclick="navToItems('critical')">
+                    <div class="stat-icon">🚨</div>
+                    <span class="stat-num" id="stat-critical">0</span>
+                    <span class="stat-label">تحت الحد الأدنى</span>
+                </div>
+                <div class="stat-card yellow" onclick="navToItems('warning')">
+                    <div class="stat-icon">⚠️</div>
+                    <span class="stat-num" id="stat-warning">0</span>
+                    <span class="stat-label">قريب من الحد</span>
+                </div>
+                <div class="stat-card green" onclick="navToItems('success')">
+                    <div class="stat-icon">✅</div>
+                    <span class="stat-num" id="stat-success">0</span>
+                    <span class="stat-label">المخزون آمن</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="export-section">
+            <button class="export-btn" onclick="exportShortages()">
+                <span>📥</span>
+                <span>تصدير الأصناف الناقصة (Excel)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== ITEMS PAGE ==================== -->
+    <div id="itemsPage" class="container">
+        <div class="items-header">
+            <div class="items-header-top">
+                <h2 class="page-title">الأصناف</h2>
+                <div class="items-count"><span id="itemsCount">0</span> صنف</div>
+            </div>
+        </div>
+
+        <div class="search-container">
+            <div class="search-wrapper">
+                <input type="text" class="search-input" id="searchInput" placeholder="ابحث عن صنف، رقم مرجعي، أو رقم شركة..." oninput="filterItems()">
+                <span class="search-icon">🔍</span>
+            </div>
+        </div>
+
+        <div class="filter-section">
+            <div class="filter-header">
+                <span class="filter-title">🏷️ تصنيف حسب الحالة</span>
+            </div>
+            <div class="filter-tabs">
+                <div class="tab active" onclick="filterByStatus('all')" id="tab-all">
+                    <span>الكل</span>
+                    <span class="tab-badge" id="badge-all">0</span>
+                </div>
+                <div class="tab" onclick="filterByStatus('critical')" id="tab-critical">
+                    <span>🚨 حرج</span>
+                    <span class="tab-badge" id="badge-critical">0</span>
+                </div>
+                <div class="tab" onclick="filterByStatus('warning')" id="tab-warning">
+                    <span>⚠️ تحذير</span>
+                    <span class="tab-badge" id="badge-warning">0</span>
+                </div>
+                <div class="tab" onclick="filterByStatus('success')" id="tab-success">
+                    <span>✅ آمن</span>
+                    <span class="tab-badge" id="badge-success">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="items-list-container" id="itemsList">
+            <!-- Items will be populated here -->
+        </div>
+    </div>
+
+    <!-- ==================== SETTINGS PAGE ==================== -->
+    <div id="settingsPage" class="container">
+        <div class="settings-header">
+            <h2 class="settings-title">الإعدادات</h2>
+            <p class="settings-subtitle">إدارة الحساب والإشعارات</p>
+        </div>
+
+        <div class="settings-content">
+            <div class="settings-section">
+                <div class="settings-section-header">
+                    <div class="section-title">👤 معلومات الحساب</div>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-content">
+                        <div class="settings-item-title">الشركة</div>
+                        <div class="settings-item-desc">TRUCKTEC</div>
+                    </div>
+                    <div class="settings-item-icon">🏢</div>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-content">
+                        <div class="settings-item-title">البريد الإلكتروني</div>
+                        <div class="settings-item-desc">supplier@trucktec.com</div>
+                    </div>
+                    <div class="settings-item-icon">📧</div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-header">
+                    <div class="section-title">🔔 الإشعارات</div>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-content">
+                        <div class="settings-item-title">إشعارات المخزون المنخفض</div>
+                        <div class="settings-item-desc">تنبيهات عند وصول الأصناف للحد الأدنى</div>
+                    </div>
+                    <span class="settings-item-arrow">›</span>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-content">
+                        <div class="settings-item-title">التقارير الأسبوعية</div>
+                        <div class="settings-item-desc">ملخص حالة المخزون</div>
+                    </div>
+                    <span class="settings-item-arrow">›</span>
+                </div>
+            </div>
+
+            <button class="logout-btn" onclick="logout()">
+                تسجيل الخروج
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== BOTTOM NAVIGATION ==================== -->
+    <div class="bottom-nav" id="bottomNav">
+        <button class="nav-item active" onclick="navigateTo('home')" id="nav-home">
+            <div class="nav-icon">🏠</div>
+            <span>الرئيسية</span>
+        </button>
+        <button class="nav-item" onclick="navigateTo('items')" id="nav-items">
+            <div class="nav-icon">📦</div>
+            <span>الأصناف</span>
+        </button>
+        <button class="nav-item" onclick="navigateTo('settings')" id="nav-settings">
+            <div class="nav-icon">⚙️</div>
+            <span>الإعدادات</span>
+        </button>
+    </div>
+
+    <script>
+        // ==================== DATA ====================
+        const itemsData = [
+            {
+                id: 1,
+                code: "12085",
+                name: "علبه كلتش البي جير المونيوم",
+                brand: "TRUCKTEC",
+                companyCode: "01.23.165",
+                ref1: "000 295 0918",
+                ref2: "970 051 159 0",
+                ref3: "-",
+                current: 5,
+                min: 10,
+                requested: 15
+            },
+            {
+                id: 2,
+                code: "7097",
+                name: "فاصل نور 1 خط طويل",
+                brand: "TRUCKTEC",
+                companyCode: "01.42.024",
+                ref1: "-",
+                ref2: "001 563-0016ED",
+                ref3: "-",
+                current: 3,
+                min: 8,
+                requested: 12
+            },
+            {
+                id: 3,
+                code: "12555",
+                name: "براده زيت اكتروس 14طبقه",
+                brand: "TRUCKTEC",
+                companyCode: "01.18.001",
+                ref1: "541 188 0201",
+                ref2: "541 188 0601",
+                ref3: "-",
+                current: 8,
+                min: 10,
+                requested: 12
+            },
+            {
+                id: 4,
+                code: "13186",
+                name: "رديتر اكتروس ارتفاع 101.5سم عرض81سم",
+                brand: "TRUCKTEC",
+                companyCode: "01.40.096",
+                ref1: "942 500 1203",
+                ref2: "-",
+                ref3: "-",
+                current: 2,
+                min: 5,
+                requested: 8
+            },
+            {
+                id: 5,
+                code: "473",
+                name: "راس مكينه عايدي",
+                brand: "TRUCKTEC",
+                companyCode: "01.10.025",
+                ref1: "355 010 0220",
+                ref2: "-",
+                ref3: "-",
+                current: 15,
+                min: 10,
+                requested: 0
+            },
+            {
+                id: 6,
+                code: "8336",
+                name: "فلتر هواء اكتروس واكسور (171*267*533)م",
+                brand: "TRUCKTEC",
+                companyCode: "01.14.981",
+                ref1: "004 094 8604",
+                ref2: "004 094 3504",
+                ref3: "-",
+                current: 25,
+                min: 15,
+                requested: 0
+            },
+            {
+                id: 7,
+                code: "8401",
+                name: "مروحه رديتر اكتروس",
+                brand: "TRUCKTEC",
+                companyCode: "01.19.121",
+                ref1: "003 205 0106",
+                ref2: "-",
+                ref3: "-",
+                current: 6,
+                min: 10,
+                requested: 15
+            },
+            {
+                id: 8,
+                code: "2523",
+                name: "شداد دينمو البي كامل",
+                brand: "TRUCKTEC",
+                companyCode: "01.17.007",
+                ref1: "403 150 0572 cpl.1",
+                ref2: "403 150 0572",
+                ref3: "-",
+                current: 12,
+                min: 10,
+                requested: 0
+            },
+            {
+                id: 9,
+                code: "12045",
+                name: "قفل باب اكتروس يسار",
+                brand: "TRUCKTEC",
+                companyCode: "01.53.117",
+                ref1: "973 720 0735",
+                ref2: "-",
+                ref3: "-",
+                current: 4,
+                min: 8,
+                requested: 10
+            },
+            {
+                id: 10,
+                code: "6380",
+                name: "كرتيل اكتروس ابو حساس كهربا",
+                brand: "TRUCKTEC",
+                companyCode: "01.10.229",
+                ref1: "541 010 1213",
+                ref2: "-",
+                ref3: "-",
+                current: 7,
+                min: 12,
+                requested: 15
+            },
+            {
+                id: 11,
+                code: "2629",
+                name: "يد باب اكتروس خارجيه يسار + المفتاح",
+                brand: "TRUCKTEC",
+                companyCode: "01.53.091",
+                ref1: "941 760 0459",
+                ref2: "-",
+                ref3: "-",
+                current: 3,
+                min: 6,
+                requested: 8
+            },
+            {
+                id: 12,
+                code: "7840",
+                name: "اوتوماتيك مروحه اكتروس",
+                brand: "TRUCKTEC",
+                companyCode: "01.19.130",
+                ref1: "000 200 4722",
+                ref2: "000 200 7022",
+                ref3: "000 200 8122",
+                current: 18,
+                min: 12,
+                requested: 0
+            },
+            {
+                id: 13,
+                code: "12779",
+                name: "فلتر هواء اكتروس مربع",
+                brand: "TRUCKTEC",
+                companyCode: "01.14.072",
+                ref1: "004 094 6604",
+                ref2: "004 094 1104",
+                ref3: "-",
+                current: 30,
+                min: 20,
+                requested: 0
+            },
+            {
+                id: 14,
+                code: "11463",
+                name: "يد جلنط اكتروس 6فتحه سداسي",
+                brand: "TRUCKTEC",
+                companyCode: "01.35.031",
+                ref1: "000 420 0284",
+                ref2: "962 723 028 0",
+                ref3: "-",
+                current: 5,
+                min: 10,
+                requested: 12
+            },
+            {
+                id: 15,
+                code: "7551",
+                name: "ذراع دركسيون البي صاموله كبيره 36م",
+                brand: "TRUCKTEC",
+                companyCode: "01.37.044",
+                ref1: "620 460 3705",
+                ref2: "-",
+                ref3: "-",
+                current: 2,
+                min: 8,
+                requested: 10
+            },
+            {
+                id: 16,
+                code: "12020",
+                name: "هوب تريلا 10 مسمار",
+                brand: "TRUCKTEC",
+                companyCode: "01.35.827",
+                ref1: "03.106.77.72.0",
+                ref2: "03.106.77.52.0",
+                ref3: "-",
+                current: 20,
+                min: 15,
+                requested: 0
+            },
+            {
+                id: 17,
+                code: "13135",
+                name: "بلف عطاس اكتروس (+الفلتر) (+الموزع)",
+                brand: "TRUCKTEC",
+                companyCode: "01.35.156",
+                ref1: "001 431 7915",
+                ref2: "932 500 007 0",
+                ref3: "-",
+                current: 4,
+                min: 10,
+                requested: 15
+            },
+            {
+                id: 18,
+                code: "10873",
+                name: "بكره ماطور هواء عايدي",
+                brand: "TRUCKTEC",
+                companyCode: "01.15.019",
+                ref1: "355 132 0215",
+                ref2: "355 132 0115",
+                ref3: "-",
+                current: 9,
+                min: 12,
+                requested: 15
+            },
+            {
+                id: 19,
+                code: "12042",
+                name: "غطاء براده زيت اكتروس",
+                brand: "TRUCKTEC",
+                companyCode: "01.18.094",
+                ref1: "541 188 1204",
+                ref2: "541 188 2204",
+                ref3: "-",
+                current: 6,
+                min: 10,
+                requested: 12
+            },
+            {
+                id: 20,
+                code: "8324",
+                name: "مساعد غماره البي فتحه كبيره",
+                brand: "TRUCKTEC",
+                companyCode: "01.63.007",
+                ref1: "000 891 2205",
+                ref2: "000 981 2205",
+                ref3: "-",
+                current: 14,
+                min: 12,
+                requested: 0
+            },
+            {
+                id: 21,
+                code: "3471",
+                name: "لي دركسيون عايدي صاموله صغيره",
+                brand: "TRUCKTEC",
+                companyCode: "01.37.020",
+                ref1: "343 460 0024",
+                ref2: "-",
+                ref3: "-",
+                current: 8,
+                min: 10,
+                requested: 12
+            }
+        ];
+
+        let currentFilter = 'all';
+        let currentPage = 'home';
+
+        // ==================== INITIALIZATION ====================
+        function init() {
+            updateStats();
+            renderItems();
+        }
+
+        // ==================== LOGIN ====================
+        function togglePassword() {
+            const pwd = document.getElementById('loginPassword');
+            pwd.type = pwd.type === 'password' ? 'text' : 'password';
+        }
+
+        function doLogin(e) {
+            e.preventDefault();
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('homePage').style.display = 'block';
+            document.getElementById('bottomNav').style.display = 'flex';
+            init();
+        }
+
+        function logout() {
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('itemsPage').style.display = 'none';
+            document.getElementById('settingsPage').style.display = 'none';
+            document.getElementById('bottomNav').style.display = 'none';
+        }
+
+        // ==================== NAVIGATION ====================
+        function navigateTo(page) {
+            document.querySelectorAll('.container').forEach(c => c.style.display = 'none');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            currentPage = page;
+            
+            if (page === 'home') {
+                document.getElementById('homePage').style.display = 'block';
+                document.getElementById('nav-home').classList.add('active');
+            } else if (page === 'items') {
+                document.getElementById('itemsPage').style.display = 'block';
+                document.getElementById('nav-items').classList.add('active');
+                renderItems();
+            } else if (page === 'settings') {
+                document.getElementById('settingsPage').style.display = 'block';
+                document.getElementById('nav-settings').classList.add('active');
+            }
+        }
+
+        function navToItems(filter) {
+            currentFilter = filter;
+            navigateTo('items');
+            filterByStatus(filter);
+        }
+
+        // ==================== STATS ====================
+        function updateStats() {
+            const critical = itemsData.filter(i => i.current < i.min).length;
+            const warning = itemsData.filter(i => i.current >= i.min && i.current < i.min * 1.5).length;
+            const success = itemsData.filter(i => i.current >= i.min * 1.5).length;
+            
+            document.getElementById('stat-all').textContent = itemsData.length;
+            document.getElementById('stat-critical').textContent = critical;
+            document.getElementById('stat-warning').textContent = warning;
+            document.getElementById('stat-success').textContent = success;
+            
+            document.getElementById('criticalCount').textContent = critical;
+            
+            document.getElementById('badge-all').textContent = itemsData.length;
+            document.getElementById('badge-critical').textContent = critical;
+            document.getElementById('badge-warning').textContent = warning;
+            document.getElementById('badge-success').textContent = success;
+        }
+
+        // ==================== ITEMS RENDERING ====================
+        function getItemStatus(item) {
+            if (item.current < item.min) return 'critical';
+            if (item.current < item.min * 1.5) return 'warning';
+            return 'success';
+        }
+
+        function getStatusLabel(status) {
+            if (status === 'critical') return 'حرج';
+            if (status === 'warning') return 'تحذير';
+            return 'آمن';
+        }
+
+        function renderItems() {
+            const container = document.getElementById('itemsList');
+            const filteredItems = itemsData.filter(item => {
+                const status = getItemStatus(item);
+                if (currentFilter === 'all') return true;
+                return status === currentFilter;
+            });
+
+            const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+            const finalItems = filteredItems.filter(item => {
+                return item.name.toLowerCase().includes(searchTerm) ||
+                       item.code.includes(searchTerm) ||
+                       item.companyCode.includes(searchTerm) ||
+                       item.ref1.includes(searchTerm) ||
+                       item.ref2.includes(searchTerm);
+            });
+
+            // Sort items by priority: critical first, then warning, then success
+            finalItems.sort((a, b) => {
+                const statusA = getItemStatus(a);
+                const statusB = getItemStatus(b);
+                const priority = { 'critical': 1, 'warning': 2, 'success': 3 };
+                return priority[statusA] - priority[statusB];
+            });
+
+            document.getElementById('itemsCount').textContent = finalItems.length;
+
+            container.innerHTML = finalItems.map(item => {
+                const status = getItemStatus(item);
+                const statusLabel = getStatusLabel(status);
+                const imageUrl = `BOSH/${item.code}.jpg`;
+                
+                return `
+                    <div class="item-card ${status}">
+                        <div class="status-badge ${status}">${statusLabel}</div>
+                        <div class="item-header">
+                            <div class="item-image-wrapper">
+                                <img src="${imageUrl}" alt="${item.name}" class="item-image" onerror="this.src='placeholder.png'">
+                            </div>
+                            <div class="item-info">
+                                <div class="item-code">#${item.code}</div>
+                                <div class="item-name">${item.name}</div>
+                                <div class="item-brand">${item.brand}</div>
+                                <div class="item-ref">${item.companyCode}</div>
+                            </div>
+                        </div>
+                        <div class="item-stats">
+                            <div class="item-stat current">
+                                <span class="item-stat-label">المخزون الحالي</span>
+                                <span class="item-stat-value">${item.current}</span>
+                            </div>
+                            <div class="item-stat min">
+                                <span class="item-stat-label">الحد الأدنى</span>
+                                <span class="item-stat-value">${item.min}</span>
+                            </div>
+                            <div class="item-stat requested">
+                                <span class="item-stat-label">الكمية المطلوبة</span>
+                                <span class="item-stat-value">${item.requested}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== FILTERS ====================
+        function filterByStatus(status) {
+            currentFilter = status;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(`tab-${status}`).classList.add('active');
+            renderItems();
+        }
+
+        function filterItems() {
+            renderItems();
+        }
+
+        // ==================== EXPORT ====================
+        function exportShortages() {
+            const shortages = itemsData.filter(i => i.current < i.min);
+            
+            const wsData = [
+                ['رقم الصنف', 'اسم الصنف', 'رقم الشركة', 'المخزون الحالي', 'الحد الأدنى', 'الكمية المطلوبة', 'الرقم المرجعي 1', 'الرقم المرجعي 2', 'الرقم المرجعي 3'],
+                ...shortages.map(item => [
+                    item.code,
+                    item.name,
+                    item.companyCode,
+                    item.current,
+                    item.min,
+                    item.requested,
+                    item.ref1,
+                    item.ref2,
+                    item.ref3
+                ])
+            ];
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            
+            ws['!cols'] = [
+                {wch: 12},
+                {wch: 40},
+                {wch: 15},
+                {wch: 12},
+                {wch: 12},
+                {wch: 15},
+                {wch: 20},
+                {wch: 20},
+                {wch: 20}
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws, 'الأصناف الناقصة');
+            XLSX.writeFile(wb, `نواقص_TRUCKTEC_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        // ==================== UTILITY ====================
+        function refreshData() {
+            updateStats();
+            renderItems();
+            alert('تم تحديث البيانات بنجاح ✓');
+        }
+
+        function showNotifications() {
+            alert('لا توجد إشعارات جديدة');
+        }
+
+        // Initialize on load
+        window.onload = init;
+    </script>
+</body>
+</html>
